@@ -1,0 +1,70 @@
+/* Hallmark · genre: editorial · macrostructure: Index-First · theme: Newsprint
+ * enrichment: none (typography only) · nav: N6 Newspaper masthead · footer: Ft1 Mast-headed
+ * paper band: light · display style: roman-serif · accent hue: warm (oxblood)
+ * pre-emit critique: P5 H5 E4 S5 R5 V5 · slop: pass (1–57) · contrast: pass (40–41)
+ * nav: N6 · footer: Ft1 · mobile: pass (34, 49, 50–57) · tokens: pass (48)
+ */
+
+:root {
+  /* ── Colour · Newsprint (warm-oat anchor, hue ~55) ─────────────── */
+  --color-paper:    oklch(97% 0.012 55);
+  --color-paper-2:  oklch(94% 0.014 55);
+  --color-rule:     oklch(84% 0.012 55);
+  --color-neutral:  oklch(46% 0.010 55);
+  --color-muted:    oklch(42% 0.010 50);
+  --color-ink:      oklch(19% 0.014 45);
+  --color-accent:   oklch(42% 0.16 30);   /* oxblood */
+  --color-focus:    oklch(55% 0.19 30);
+
+  /* ── Typography · Newsreader display + Source Serif 4 body + Geist Mono outlier ── */
+  --font-display:  "Newsreader", ui-serif, Georgia, serif;
+  --font-body:     "Source Serif 4", ui-serif, Georgia, serif;
+  --font-outlier:  "Geist Mono", ui-monospace, monospace;
+
+  /* ── Spacing · 4pt scale ───────────────────────────────────────── */
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs:  0.5rem;
+  --space-sm:  0.75rem;
+  --space-md:  1rem;
+  --space-lg:  1.5rem;
+  --space-xl:  2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+  --space-4xl: 9rem;
+
+  /* ── Type scale · major third (1.25) ───────────────────────────── */
+  --text-xs:   0.64rem;
+  --text-sm:   0.8rem;
+  --text-base: 1rem;
+  --text-md:   1.25rem;
+  --text-lg:   1.5625rem;
+  --text-xl:   1.9531rem;
+  --text-2xl:  2.4414rem;
+  --text-3xl:  3.0518rem;
+  --text-4xl:  3.8147rem;
+  --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+
+  /* ── Motion ────────────────────────────────────────────────────── */
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in:     cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 120ms;
+  --dur-med:  200ms;
+  --dur-slow: 400ms;
+
+  /* ── Rules & radii ─────────────────────────────────────────────── */
+  --rule-hairline: 1px solid var(--color-rule);
+  --rule-double: 3px double var(--color-rule);
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  /* ── Z-index scale ─────────────────────────────────────────────── */
+  --z-base:     1;
+  --z-raised:   10;
+  --z-dropdown: 100;
+  --z-sticky:   200;
+  --z-modal:    400;
+  --z-toast:    500;
+  --z-tooltip:  600;
+}
