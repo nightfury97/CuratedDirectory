@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { AdminEntryInput, Entry } from '../types'
 
-const CATEGORY_ORDER = ['Reference', 'Tools', 'Inspiration', 'Reading', 'News']
+const CATEGORY_ORDER = ['Anuranus', 'NightFury', 'Khanh29bk']
 
 interface Props {
   initial?: Entry | null

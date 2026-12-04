@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchCategories, fetchEntries, submitEntry } from './api'
 import type { Entry, SubmitPayload } from './types'
 
-const CATEGORY_ORDER = ['Reference', 'Tools', 'Inspiration', 'Reading', 'News']
+const CATEGORY_ORDER = ['Anuranus', 'NightFury', 'Khanh29bk']
 
 function App() {
   const [entries, setEntries] = useState<Entry[]>([])
   const [categories, setCategories] = useState<string[]>([])
-  const [activeCategory, setActiveCategory] = useState('All')
+  const [activeCategory, setActiveCategory] = useState(CATEGORY_ORDER[0])
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -102,9 +102,8 @@ function App() {
     <div className="min-h-screen">
       {/* Masthead nav (N6) */}
       <header className="masthead">
-        <div className="masthead__issue">The Curated Index · Vol. I · Est. 2026</div>
         <h1 className="masthead__wordmark">
-          The Curated <em>Index</em>
+          Danh mục <em>Sản phẩm</em>
         </h1>
         <nav className="masthead__links" aria-label="Primary">
           <a href="#directory">Directory</a>
@@ -112,38 +111,30 @@ function App() {
             Submit
           </a>
         </nav>
+        <div className="masthead__tabs" role="tablist" aria-label="Filter by person">
+          {sortedCategories.map((cat) => (
+            <button
+              key={cat}
+              className={`masthead__tab ${activeCategory === cat ? 'is-active' : ''}`}
+              onClick={() => setActiveCategory(cat)}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
       </header>
 
       {/* Index intro */}
       <section className="index-intro">
-        <p className="index-intro__kicker">A hand-picked index</p>
-        <h2 className="index-intro__title">Tools, sites, and reading, chosen with care.</h2>
+        {/* <h5 className="index-intro__title">Sản phẩm</h5> */}
         <p className="index-intro__lede">
-          No feeds, no algorithms, no noise. A short list of things we keep coming back to —
-          reference, tools, inspiration, and long-form reading worth your time.
+          Tất cả dữ liệu đều ở dạng demo
         </p>
       </section>
 
       {/* Filter bar */}
       <div className="filter-bar">
         <div className="filter-bar__inner">
-          <div className="filter-bar__cats" role="tablist" aria-label="Filter by category">
-            <button
-              className={`filter-bar__cat ${activeCategory === 'All' ? 'is-active' : ''}`}
-              onClick={() => setActiveCategory('All')}
-            >
-              All
-            </button>
-            {sortedCategories.map((cat) => (
-              <button
-                key={cat}
-                className={`filter-bar__cat ${activeCategory === cat ? 'is-active' : ''}`}
-                onClick={() => setActiveCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
           <div className="filter-bar__search">
             <input
               type="search"
@@ -194,7 +185,8 @@ function App() {
                   rel="noopener noreferrer"
                   aria-label={`Open ${entry.title}`}
                 >
-                  ↗
+                  <span className="entry-row__arrow-label">Truy cập</span>
+                  <span className="entry-row__arrow-icon" aria-hidden="true">→</span>
                 </a>
               </article>
             ))}
@@ -205,23 +197,22 @@ function App() {
       {/* Submit form */}
       <section id="submit" className="submit" ref={formRef}>
         <div className="submit__head">
-          <h2 className="submit__title">Suggest an entry</h2>
+          <h2 className="submit__title">Thêm tài nguyên</h2>
           <p className="submit__lede">
-            Know something that belongs in the index? Send it our way — we review every
-            suggestion by hand.
+              Gửi tài nguyên để quản lý, truy xuất khi cần
           </p>
         </div>
         {showForm ? (
           <form className="submit__form" onSubmit={handleSubmit}>
             <div className="submit__field">
-              <label htmlFor="title">Title</label>
+              <label htmlFor="title">Tiêu đề</label>
               <input
                 id="title"
                 type="text"
                 required
                 value={form.title}
                 onChange={(e) => setField('title', e.target.value)}
-                placeholder="The name of the resource"
+                placeholder="Tiêu đề của tài nguyên"
               />
             </div>
             <div className="submit__field">
@@ -236,7 +227,7 @@ function App() {
               />
             </div>
             <div className="submit__field">
-              <label htmlFor="description">Description</label>
+              <label htmlFor="description">Mô tả</label>
               <textarea
                 id="description"
                 required
@@ -247,7 +238,7 @@ function App() {
             </div>
             <div className="submit__row">
               <div className="submit__field">
-                <label htmlFor="category">Category</label>
+                <label htmlFor="category">Danh mục</label>
                 <select
                   id="category"
                   required
@@ -255,7 +246,7 @@ function App() {
                   onChange={(e) => setField('category', e.target.value)}
                 >
                   <option value="" disabled>
-                    Choose…
+                    Chọn…
                   </option>
                   {CATEGORY_ORDER.map((c) => (
                     <option key={c} value={c}>
@@ -265,13 +256,13 @@ function App() {
                 </select>
               </div>
               <div className="submit__field">
-                <label htmlFor="tags">Tags (comma-separated)</label>
+                <label htmlFor="tags">Tags</label>
                 <input
                   id="tags"
                   type="text"
                   value={form.tags}
                   onChange={(e) => setField('tags', e.target.value)}
-                  placeholder="design, tools, reference"
+                  placeholder="Cá nhân, dự án, đề tài, v.v."
                 />
               </div>
             </div>
