@@ -229,6 +229,30 @@ a { color: inherit; text-decoration: none; }
 .card--skeleton { min-height: 20rem; animation: shimmer 1.4s ease-in-out infinite; background: var(--color-paper-2); box-shadow: none; }
 @keyframes shimmer { 50% { opacity: 0.55; } }
 
+
+/* ── Card · ảnh chụp màn hình ─────────────────────────────────────── */
+.card__window { position: absolute; inset: 0.7rem 0.7rem auto; z-index: 1; }
+.card__cover.has-shot .card__window {
+  inset: 0.9rem 0.9rem -1px; display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 10px 10px 0 0; background: var(--color-surface);
+  box-shadow: 0 -2px 0 oklch(100% 0 0 / 0.25), 0 18px 40px -12px oklch(0% 0 0 / 0.55);
+  transform: translateY(6px); transition: transform var(--dur-slow) var(--ease-out);
+}
+.card:hover .card__cover.has-shot .card__window { transform: translateY(0); }
+.card__window .card__chrome { position: static; }
+.card__cover.has-shot .card__chrome {
+  border: 0; border-radius: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: var(--color-paper-2); border-bottom: 1px solid var(--color-rule); padding: 0.3rem 0.6rem;
+}
+.card__cover.has-shot .card__chrome i { background: var(--color-rule); }
+.card__cover.has-shot .card__chrome i:nth-child(1) { background: oklch(70% 0.17 25); }
+.card__cover.has-shot .card__chrome i:nth-child(2) { background: oklch(82% 0.15 85); }
+.card__cover.has-shot .card__chrome i:nth-child(3) { background: oklch(72% 0.16 150); }
+.card__cover.has-shot .card__host { color: var(--color-neutral); }
+.card__shot { flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: top center; display: block; }
+.card__cover.has-shot::after { display: none; }
+.tabs-spacer { height: var(--space-xl); }
+
 /* ── Empty state ──────────────────────────────────────────────────── */
 .empty-state {
   padding: var(--space-3xl) var(--space-md); text-align: center; color: var(--color-muted);

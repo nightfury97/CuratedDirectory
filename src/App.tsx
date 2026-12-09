@@ -86,14 +86,22 @@ function ProductCard({ entry, index }: { entry: Entry; index: number }) {
   const [summary, ...rest] = entry.description.split('\n').map((l) => l.trim()).filter(Boolean)
   const owners = entry.tags.split(',').map((t) => t.trim()).filter(Boolean)
   const hue = hueFor(entry.title)
+  const host = hostOf(entry.url)
+  const [shot, setShot] = useState(true)
   return (
     <article className="card" style={{ ['--hue' as string]: hue, animationDelay: `${Math.min(index, 12) * 40}ms` }}>
-      <a className="card__cover" href={entry.url} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
-        <span className="card__chrome">
-          <i /><i /><i />
-          <span className="card__host">{hostOf(entry.url)}</span>
+      <a className={`card__cover ${shot ? 'has-shot' : ''}`} href={entry.url} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
+        <span className="card__window">
+          <span className="card__chrome">
+            <i /><i /><i />
+            <span className="card__host">{host}</span>
+          </span>
+          {shot && (
+            <img className="card__shot" src={`/screens/${host}.jpg`} alt="" loading="lazy" decoding="async"
+              onError={() => setShot(false)} />
+          )}
         </span>
-        <span className="card__glyph"><Icon name={iconFor(entry)} size={34} /></span>
+        {!shot && <span className="card__glyph"><Icon name={iconFor(entry)} size={34} /></span>}
       </a>
       <div className="card__body">
         <div className="card__meta">
@@ -212,7 +220,7 @@ function App() {
             Sản phẩm số do <span className="hero__accent">Baga</span> xây dựng
           </h1>
           <p className="hero__lede">
-            Phần mềm nghiệp vụ, nền tảng GIS, AI và công cụ hạ tầng mà nhóm phát triển và đang chạy thật.
+            Phần mềm nghiệp vụ, nền tảng GIS, bản đồ 3D và hệ thống giám sát mà nhóm phát triển và đang chạy thật.
             Bấm vào từng sản phẩm để dùng thử. Dữ liệu trên các trang đều là dữ liệu demo.
           </p>
           <div className="hero__actions">
@@ -223,7 +231,7 @@ function App() {
           </div>
           <dl className="hero__stats">
             <div><dt>Sản phẩm</dt><dd>{loading ? '–' : entries.length}</dd></div>
-            <div><dt>Nhóm phát triển</dt><dd>{loading ? '–' : groups.length}</dd></div>
+            <div><dt>Lĩnh vực</dt><dd>{loading ? '–' : new Set(entries.map(iconFor)).size}</dd></div>
             <div><dt>Triển khai</dt><dd>Docker · Cloudflare</dd></div>
           </dl>
         </div>
@@ -234,7 +242,7 @@ function App() {
           <div>
             <h2 className="catalog__title">Danh mục sản phẩm</h2>
             <p className="catalog__sub">
-              {activeCategory === ALL ? 'Tất cả sản phẩm của các nhóm' : GROUP_INFO[activeCategory] ?? activeCategory}
+              {activeCategory === ALL ? (groups.length > 1 ? 'Tất cả sản phẩm của các nhóm' : 'Bấm vào sản phẩm để dùng thử') : GROUP_INFO[activeCategory] ?? activeCategory}
             </p>
           </div>
           <label className="search">
@@ -246,7 +254,7 @@ function App() {
           </label>
         </div>
 
-        <div className="tabs" role="tablist" aria-label="Lọc theo nhóm">
+        {groups.length > 1 && <div className="tabs" role="tablist" aria-label="Lọc theo nhóm">
           {[ALL, ...groups].map((g) => (
             <button key={g} role="tab" aria-selected={activeCategory === g}
               className={`tab ${activeCategory === g ? 'is-active' : ''}`} onClick={() => setActiveCategory(g)}>
@@ -254,7 +262,8 @@ function App() {
               <span className="tab__count">{g === ALL ? entries.length : counts[g] ?? 0}</span>
             </button>
           ))}
-        </div>
+        </div>}
+        {groups.length <= 1 && <div className="tabs-spacer" />}
 
         {error && <p className="empty-state">{error}</p>}
         {!error && loading && (
@@ -301,7 +310,7 @@ function App() {
                   <select id="category" required value={form.category}
                     onChange={(e) => setField('category', e.target.value)}>
                     <option value="" disabled>Chọn…</option>
-                    {CATEGORY_ORDER.map((c) => <option key={c} value={c}>{c}</option>)}
+                    {(groups.length ? groups : CATEGORY_ORDER.slice(0, 1)).map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
                 <div className="submit__field">

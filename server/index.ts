@@ -18,6 +18,11 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' })
 })
 
+// Nhóm không hiện trên trang công khai (vẫn quản lý được trong /admin).
+// Đặt PUBLIC_HIDDEN_CATEGORIES="" để hiện lại tất cả.
+const HIDDEN_CATEGORIES = (process.env.PUBLIC_HIDDEN_CATEGORIES ?? 'NightFury')
+  .split(',').map((c) => c.trim()).filter(Boolean)
+
 // List approved entries with optional category filter and search
 app.get('/api/entries', async (req, res) => {
   try {
@@ -25,9 +30,9 @@ app.get('/api/entries', async (req, res) => {
 
     const where: Record<string, unknown> = { approved: true }
 
-    if (category && category !== 'All') {
-      where.category = category
-    }
+    where.category = category && category !== 'All'
+      ? { equals: category, notIn: HIDDEN_CATEGORIES }
+      : { notIn: HIDDEN_CATEGORIES }
 
     if (q && q.trim()) {
       const term = q.trim()
@@ -54,6 +59,7 @@ app.get('/api/entries', async (req, res) => {
 app.get('/api/categories', async (_req, res) => {
   try {
     const entries = await prisma.entry.findMany({
+      where: { approved: true, category: { notIn: HIDDEN_CATEGORIES } },
       select: { category: true },
       distinct: ['category'],
       orderBy: { category: 'asc' },
