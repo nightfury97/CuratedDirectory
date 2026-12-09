@@ -43,7 +43,7 @@ router.get('/', async (req, res) => {
     const { product } = req.query as { product?: string }
     const hidden = hiddenFor(req)
     const entries = await prisma.entry.findMany({
-      where: { approved: true, category: { notIn: hidden } },
+      where: { category: { notIn: hidden } },  // đã đăng nhập nên thấy cả sản phẩm đang ẩn
     })
     const byId = new Map(entries.map((e) => [e.id, e]))
     let ids = [...byId.keys()]

@@ -3,7 +3,7 @@ import cors from 'cors'
 import { PrismaClient } from '@prisma/client'
 import adminRouter from './admin.js'
 import devlogRouter from './devlog.js'
-import { hiddenFor } from './visibility.js'
+import { hiddenFor, isLoggedIn } from './visibility.js'
 
 const prisma = new PrismaClient()
 const app = express()
@@ -26,7 +26,8 @@ app.get('/api/entries', async (req, res) => {
   try {
     const { category, q } = req.query as { category?: string; q?: string }
 
-    const where: Record<string, unknown> = { approved: true }
+    // Khách chỉ thấy sản phẩm đã duyệt; người đã đăng nhập thấy cả sản phẩm đang ẩn.
+    const where: Record<string, unknown> = isLoggedIn(req) ? {} : { approved: true }
 
     const hidden = hiddenFor(req)
     where.category = category && category !== 'All'
@@ -58,7 +59,7 @@ app.get('/api/entries', async (req, res) => {
 app.get('/api/categories', async (req, res) => {
   try {
     const entries = await prisma.entry.findMany({
-      where: { approved: true, category: { notIn: hiddenFor(req) } },
+      where: { ...(isLoggedIn(req) ? {} : { approved: true }), category: { notIn: hiddenFor(req) } },
       select: { category: true },
       distinct: ['category'],
       orderBy: { category: 'asc' },

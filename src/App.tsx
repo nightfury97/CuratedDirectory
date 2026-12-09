@@ -108,6 +108,7 @@ function ProductCard({ entry, index, canEdit }: { entry: Entry; index: number; c
       <div className="card__body">
         <div className="card__meta">
           <span className="card__group">{entry.category}</span>
+          {!entry.approved && <span className="card__hidden">Đang ẩn</span>}
           {owners.length > 0 && <span className="card__owner">{owners.join(', ')}</span>}
         </div>
         <h3 className="card__title">
