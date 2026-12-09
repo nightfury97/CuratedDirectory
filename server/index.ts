@@ -2,6 +2,8 @@ import express from 'express'
 import cors from 'cors'
 import { PrismaClient } from '@prisma/client'
 import adminRouter from './admin.js'
+import devlogRouter from './devlog.js'
+import { hiddenFor } from './visibility.js'
 
 const prisma = new PrismaClient()
 const app = express()
@@ -12,16 +14,12 @@ app.use(express.json())
 
 // Admin routes (auth-protected)
 app.use('/api/admin', adminRouter)
+app.use('/api/devlog', devlogRouter)
 
 // Health check
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' })
 })
-
-// Nhóm không hiện trên trang công khai (vẫn quản lý được trong /admin).
-// Đặt PUBLIC_HIDDEN_CATEGORIES="" để hiện lại tất cả.
-const HIDDEN_CATEGORIES = (process.env.PUBLIC_HIDDEN_CATEGORIES ?? 'NightFury')
-  .split(',').map((c) => c.trim()).filter(Boolean)
 
 // List approved entries with optional category filter and search
 app.get('/api/entries', async (req, res) => {
@@ -30,9 +28,10 @@ app.get('/api/entries', async (req, res) => {
 
     const where: Record<string, unknown> = { approved: true }
 
+    const hidden = hiddenFor(req)
     where.category = category && category !== 'All'
-      ? { equals: category, notIn: HIDDEN_CATEGORIES }
-      : { notIn: HIDDEN_CATEGORIES }
+      ? { equals: category, notIn: hidden }
+      : { notIn: hidden }
 
     if (q && q.trim()) {
       const term = q.trim()
@@ -56,10 +55,10 @@ app.get('/api/entries', async (req, res) => {
 })
 
 // Get distinct categories
-app.get('/api/categories', async (_req, res) => {
+app.get('/api/categories', async (req, res) => {
   try {
     const entries = await prisma.entry.findMany({
-      where: { approved: true, category: { notIn: HIDDEN_CATEGORIES } },
+      where: { approved: true, category: { notIn: hiddenFor(req) } },
       select: { category: true },
       distinct: ['category'],
       orderBy: { category: 'asc' },
@@ -71,40 +70,9 @@ app.get('/api/categories', async (_req, res) => {
   }
 })
 
-// Submit a new entry
-app.post('/api/entries', async (req, res) => {
-  try {
-    const { title, url, description, category, tags, submittedBy } = req.body
-
-    if (!title || !url || !description || !category) {
-      return res.status(400).json({ error: 'Title, URL, description, and category are required.' })
-    }
-
-    // Basic URL validation
-    let parsed: URL
-    try {
-      parsed = new URL(url)
-      if (!/^https?:$/.test(parsed.protocol)) throw new Error('bad protocol')
-    } catch {
-      return res.status(400).json({ error: 'Please provide a valid http(s) URL.' })
-    }
-
-    const entry = await prisma.entry.create({
-      data: {
-        title: title.trim(),
-        url: parsed.toString(),
-        description: description.trim(),
-        category: category.trim(),
-        tags: (tags || '').trim(),
-        submittedBy: (submittedBy || '').trim(),
-      },
-    })
-
-    res.status(201).json(entry)
-  } catch (e) {
-    console.error(e)
-    res.status(500).json({ error: 'Failed to submit entry' })
-  }
+// Đề xuất sản phẩm công khai đã bỏ; thêm/sửa sản phẩm qua /api/admin.
+app.post('/api/entries', (_req, res) => {
+  res.status(410).json({ error: 'Tính năng đề xuất sản phẩm đã đóng.' })
 })
 
 app.listen(PORT, () => {

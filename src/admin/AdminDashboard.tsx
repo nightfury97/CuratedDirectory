@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   adminCreateEntry,
   adminDeleteEntry,
@@ -12,7 +12,8 @@ import EntryForm from './EntryForm'
 
 type Filter = 'all' | 'approved' | 'pending'
 
-export default function AdminDashboard({ username, onLogout }: { username: string; onLogout: () => void }) {
+export default function AdminDashboard({ username, onLogout, editId }: { username: string; onLogout: () => void; editId?: string | null }) {
+  const openedFromLink = useRef(false)
   const [entries, setEntries] = useState<Entry[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -40,6 +41,13 @@ export default function AdminDashboard({ username, onLogout }: { username: strin
     load()
   }, [load])
 
+  // Mở sẵn form sửa khi vào từ nút "Sửa" trên thẻ sản phẩm (/admin?edit=<id>)
+  useEffect(() => {
+    if (!editId || openedFromLink.current) return
+    const e = entries.find((x) => x.id === editId)
+    if (e) { openedFromLink.current = true; setEditing(e); setCreating(false) }
+  }, [entries, editId])
+
   // Debounce search
   useEffect(() => {
     const t = setTimeout(() => load(), 250)
@@ -61,7 +69,7 @@ export default function AdminDashboard({ username, onLogout }: { username: strin
     await adminCreateEntry(input)
     setCreating(false)
     await load()
-    flash('Entry created.')
+    flash('Đã tạo sản phẩm.')
   }
 
   const handleUpdate = async (input: AdminEntryInput) => {
@@ -69,20 +77,20 @@ export default function AdminDashboard({ username, onLogout }: { username: strin
     await adminUpdateEntry(editing.id, input)
     setEditing(null)
     await load()
-    flash('Entry updated.')
+    flash('Đã lưu thay đổi.')
   }
 
   const handleToggleApproved = async (entry: Entry) => {
     await adminSetApproved(entry.id, !entry.approved)
     await load()
-    flash(entry.approved ? 'Entry moved to pending.' : 'Entry approved & published.')
+    flash(entry.approved ? 'Đã chuyển về chờ duyệt (ẩn khỏi trang chủ).' : 'Đã duyệt và hiển thị trên trang chủ.')
   }
 
   const handleDelete = async (entry: Entry) => {
-    if (!window.confirm(`Delete "${entry.title}"? This cannot be undone.`)) return
+    if (!window.confirm(`Xóa "${entry.title}" cùng toàn bộ nhật ký của nó? Không khôi phục được.`)) return
     await adminDeleteEntry(entry.id)
     await load()
-    flash('Entry deleted.')
+    flash('Đã xóa sản phẩm.')
   }
 
   const handleLogout = () => {
@@ -94,14 +102,14 @@ export default function AdminDashboard({ username, onLogout }: { username: strin
     <div className="admin">
       <header className="admin__bar">
         <div className="admin__bar-inner">
-          <span className="admin__brand">The Curated Index · Desk</span>
+          <span className="admin__brand">baga.vn · Quản trị</span>
           <div className="admin__bar-actions">
             <span className="admin__user">{username}</span>
             <a className="admin__view" href="/">
-              View index
+              Xem trang chủ
             </a>
             <button className="admin-btn admin-btn--ghost" onClick={handleLogout}>
-              Sign out
+              Đăng xuất
             </button>
           </div>
         </div>
@@ -109,9 +117,9 @@ export default function AdminDashboard({ username, onLogout }: { username: strin
 
       <main className="admin__main">
         <div className="admin__head">
-          <h1 className="admin__title">Manage the index</h1>
+          <h1 className="admin__title">Quản lý sản phẩm</h1>
           <p className="admin__lede">
-            Approve submissions, edit entries, and keep the list curated.
+            Chỉnh sửa thông tin, ẩn/hiện và xóa sản phẩm hiển thị trên trang chủ.
           </p>
         </div>
 
@@ -123,51 +131,51 @@ export default function AdminDashboard({ username, onLogout }: { username: strin
               className={`filter-bar__cat ${filter === 'all' ? 'is-active' : ''}`}
               onClick={() => setFilter('all')}
             >
-              All ({counts.total})
+              Tất cả ({counts.total})
             </button>
             <button
               className={`filter-bar__cat ${filter === 'approved' ? 'is-active' : ''}`}
               onClick={() => setFilter('approved')}
             >
-              Approved ({counts.approved})
+              Đang hiện ({counts.approved})
             </button>
             <button
               className={`filter-bar__cat ${filter === 'pending' ? 'is-active' : ''}`}
               onClick={() => setFilter('pending')}
             >
-              Pending ({counts.pending})
+              Đang ẩn ({counts.pending})
             </button>
           </div>
           <div className="admin__search">
             <input
               type="search"
-              placeholder="Search entries…"
+              placeholder="Tìm sản phẩm…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Search entries"
             />
           </div>
           <button className="submit__btn" onClick={() => { setCreating(true); setEditing(null) }}>
-            + New entry
+            + Thêm sản phẩm
           </button>
         </div>
 
         {(creating || editing) && (
           <section className="admin__form">
-            <h2 className="admin__form-title">{editing ? 'Edit entry' : 'New entry'}</h2>
+            <h2 className="admin__form-title">{editing ? 'Chỉnh sửa thông tin sản phẩm' : 'Thêm sản phẩm'}</h2>
             <EntryForm
               initial={editing}
               onSubmit={editing ? handleUpdate : handleCreate}
               onCancel={() => { setCreating(false); setEditing(null) }}
-              submitLabel={editing ? 'Save changes' : 'Create entry'}
+              submitLabel={editing ? 'Lưu thay đổi' : 'Tạo sản phẩm'}
             />
           </section>
         )}
 
         {error && <p className="empty-state">{error}</p>}
-        {!error && loading && <p className="empty-state">Loading…</p>}
+        {!error && loading && <p className="empty-state">Đang tải…</p>}
         {!error && !loading && entries.length === 0 && (
-          <p className="empty-state">No entries match this view.</p>
+          <p className="empty-state">Không có sản phẩm nào.</p>
         )}
 
         {!error && !loading && entries.length > 0 && (
@@ -175,11 +183,11 @@ export default function AdminDashboard({ username, onLogout }: { username: strin
             <table className="admin__table">
               <thead>
                 <tr>
-                  <th>Title</th>
-                  <th>Category</th>
-                  <th>Status</th>
-                  <th>Submitted by</th>
-                  <th>Actions</th>
+                  <th>Sản phẩm</th>
+                  <th>Nhóm</th>
+                  <th>Trạng thái</th>
+                  <th>Người gửi</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
@@ -196,7 +204,7 @@ export default function AdminDashboard({ username, onLogout }: { username: strin
                     </td>
                     <td>
                       <span className={`admin__badge ${entry.approved ? 'is-approved' : 'is-pending'}`}>
-                        {entry.approved ? 'Approved' : 'Pending'}
+                        {entry.approved ? 'Đang hiện' : 'Đang ẩn'}
                       </span>
                     </td>
                     <td className="admin__submitted">{entry.submittedBy || '—'}</td>
@@ -206,13 +214,13 @@ export default function AdminDashboard({ username, onLogout }: { username: strin
                           className="admin-btn"
                           onClick={() => { setEditing(entry); setCreating(false) }}
                         >
-                          Edit
+                          Sửa
                         </button>
                         <button className="admin-btn" onClick={() => handleToggleApproved(entry)}>
-                          {entry.approved ? 'Unapprove' : 'Approve'}
+                          {entry.approved ? 'Ẩn' : 'Hiện'}
                         </button>
                         <button className="admin-btn admin-btn--danger" onClick={() => handleDelete(entry)}>
-                          Delete
+                          Xóa
                         </button>
                       </div>
                     </td>

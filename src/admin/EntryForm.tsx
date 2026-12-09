@@ -41,7 +41,7 @@ export default function EntryForm({ initial, onSubmit, onCancel, submitLabel }: 
   return (
     <form className="submit__form" onSubmit={handleSubmit}>
       <div className="submit__field">
-        <label htmlFor="f-title">Title</label>
+        <label htmlFor="f-title">Tên sản phẩm</label>
         <input
           id="f-title"
           type="text"
@@ -51,7 +51,7 @@ export default function EntryForm({ initial, onSubmit, onCancel, submitLabel }: 
         />
       </div>
       <div className="submit__field">
-        <label htmlFor="f-url">URL</label>
+        <label htmlFor="f-url">Đường dẫn (URL)</label>
         <input
           id="f-url"
           type="url"
@@ -61,7 +61,7 @@ export default function EntryForm({ initial, onSubmit, onCancel, submitLabel }: 
         />
       </div>
       <div className="submit__field">
-        <label htmlFor="f-description">Description</label>
+        <label htmlFor="f-description">Mô tả</label>
         <textarea
           id="f-description"
           required
@@ -71,7 +71,7 @@ export default function EntryForm({ initial, onSubmit, onCancel, submitLabel }: 
       </div>
       <div className="submit__row">
         <div className="submit__field">
-          <label htmlFor="f-category">Category</label>
+          <label htmlFor="f-category">Nhóm</label>
           <select
             id="f-category"
             required
@@ -89,7 +89,7 @@ export default function EntryForm({ initial, onSubmit, onCancel, submitLabel }: 
           </select>
         </div>
         <div className="submit__field">
-          <label htmlFor="f-tags">Tags (comma-separated)</label>
+          <label htmlFor="f-tags">Người phụ trách (cách nhau bằng dấu phẩy)</label>
           <input
             id="f-tags"
             type="text"
@@ -99,7 +99,7 @@ export default function EntryForm({ initial, onSubmit, onCancel, submitLabel }: 
         </div>
       </div>
       <div className="submit__field">
-        <label htmlFor="f-submittedBy">Submitted by</label>
+        <label htmlFor="f-submittedBy">Người gửi</label>
         <input
           id="f-submittedBy"
           type="text"
@@ -121,7 +121,7 @@ export default function EntryForm({ initial, onSubmit, onCancel, submitLabel }: 
           {saving ? 'Saving…' : submitLabel}
         </button>
         <button className="admin-btn admin-btn--ghost" type="button" onClick={onCancel}>
-          Cancel
+          Hủy
         </button>
       </div>
     </form>

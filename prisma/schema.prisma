@@ -30,3 +30,18 @@ model Admin {
   passwordHash String
   createdAt    DateTime @default(now())
 }
+
+model DevLog {
+  id        String   @id @default(cuid())
+  entryId   String
+  title     String
+  body      String   @db.Text
+  kind      String   @default("update")
+  version   String   @default("")
+  author    String   @default("")
+  source    String   @default("manual")
+  createdAt DateTime @default(now())
+
+  @@index([entryId])
+  @@index([createdAt])
+}

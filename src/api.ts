@@ -1,4 +1,4 @@
-import type { AdminEntryInput, Entry, SubmitPayload } from './types'
+import type { AdminEntryInput, DevLogInput, DevLogItem, DevLogRow, Entry } from './types'
 
 async function handle<T>(res: Response): Promise<T> {
   if (!res.ok) {
@@ -87,20 +87,46 @@ export async function fetchEntries(category?: string, q?: string): Promise<Entry
   if (category && category !== 'All') params.set('category', category)
   if (q && q.trim()) params.set('q', q.trim())
   const qs = params.toString()
-  const res = await fetch(`/api/entries${qs ? `?${qs}` : ''}`)
+  const res = await fetch(`/api/entries${qs ? `?${qs}` : ''}`, { headers: authHeaders() })
   return handle<Entry[]>(res)
 }
 
 export async function fetchCategories(): Promise<string[]> {
-  const res = await fetch('/api/categories')
+  const res = await fetch('/api/categories', { headers: authHeaders() })
   return handle<string[]>(res)
 }
 
-export async function submitEntry(payload: SubmitPayload): Promise<Entry> {
-  const res = await fetch('/api/entries', {
+
+export async function fetchDevlog(product?: string): Promise<DevLogItem[]> {
+  const qs = product ? `?product=${encodeURIComponent(product)}` : ''
+  const res = await fetch(`/api/devlog${qs}`, { headers: authHeaders() })
+  return handle<DevLogItem[]>(res)
+}
+
+export async function adminFetchDevlog(): Promise<DevLogRow[]> {
+  const res = await fetch('/api/admin/devlog', { headers: authHeaders() })
+  return handle<DevLogRow[]>(res)
+}
+
+export async function adminCreateDevlog(input: DevLogInput): Promise<DevLogRow> {
+  const res = await fetch('/api/admin/devlog', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
+    body: JSON.stringify(input),
   })
-  return handle<Entry>(res)
+  return handle<DevLogRow>(res)
+}
+
+export async function adminUpdateDevlog(id: string, input: Partial<DevLogInput>): Promise<DevLogRow> {
+  const res = await fetch(`/api/admin/devlog/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
+    body: JSON.stringify(input),
+  })
+  return handle<DevLogRow>(res)
+}
+
+export async function adminDeleteDevlog(id: string): Promise<void> {
+  const res = await fetch(`/api/admin/devlog/${id}`, { method: 'DELETE', headers: authHeaders() })
+  await handle<{ ok: boolean }>(res)
 }

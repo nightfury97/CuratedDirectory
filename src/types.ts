@@ -29,3 +29,28 @@ export interface AdminEntryInput {
   submittedBy: string
   approved: boolean
 }
+
+export interface DevLogRow {
+  id: string
+  entryId: string
+  title: string
+  body: string
+  kind: string
+  version: string
+  author: string
+  source: string
+  createdAt: string
+}
+
+export interface DevLogItem extends DevLogRow {
+  product: { id: string; title: string; url: string; host: string; category: string }
+}
+
+export interface DevLogInput {
+  entryId: string
+  title: string
+  body: string
+  kind: string
+  version: string
+  author: string
+}

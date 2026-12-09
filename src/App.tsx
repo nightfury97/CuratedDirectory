@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { fetchCategories, fetchEntries, submitEntry } from './api'
-import type { Entry, SubmitPayload } from './types'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { fetchCategories, fetchEntries } from './api'
+import { Page, useAuth } from './components/Layout'
+import type { Entry } from './types'
 
 const CATEGORY_ORDER = ['Anuranus', 'NightFury', 'Khanh29bk']
 const ALL = 'All'
@@ -82,7 +84,7 @@ function Icon({ name, size = 24 }: { name: string; size?: number }) {
   )
 }
 
-function ProductCard({ entry, index }: { entry: Entry; index: number }) {
+function ProductCard({ entry, index, canEdit }: { entry: Entry; index: number; canEdit: boolean }) {
   const [summary, ...rest] = entry.description.split('\n').map((l) => l.trim()).filter(Boolean)
   const owners = entry.tags.split(',').map((t) => t.trim()).filter(Boolean)
   const hue = hueFor(entry.title)
@@ -113,9 +115,15 @@ function ProductCard({ entry, index }: { entry: Entry; index: number }) {
         </h3>
         {summary && <p className="card__desc">{summary}</p>}
         {rest.length > 0 && <p className="card__note">{rest.join(' · ')}</p>}
-        <a className="card__cta" href={entry.url} target="_blank" rel="noopener noreferrer">
-          Mở sản phẩm <span aria-hidden="true">→</span>
-        </a>
+        <div className="card__foot">
+          <a className="card__cta" href={entry.url} target="_blank" rel="noopener noreferrer">
+            Mở sản phẩm <span aria-hidden="true">→</span>
+          </a>
+          <span className="card__links">
+            <Link to={`/nhat-ky?product=${host}`}>Nhật ký</Link>
+            {canEdit && <a href={`/admin?edit=${entry.id}`}>Sửa</a>}
+          </span>
+        </div>
       </div>
     </article>
   )
@@ -129,13 +137,8 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  const [showForm, setShowForm] = useState(false)
-  const [form, setForm] = useState<SubmitPayload>({
-    title: '', url: '', description: '', category: '', tags: '', submittedBy: '',
-  })
-  const [submitting, setSubmitting] = useState(false)
-  const [submitStatus, setSubmitStatus] = useState<{ type: 'error' | 'success'; msg: string } | null>(null)
-  const formRef = useRef<HTMLElement>(null)
+  const { username, logout } = useAuth()
+  const { hash } = useLocation()
 
   // Tải toàn bộ một lần; lọc nhóm và tìm kiếm làm ở client (danh mục nhỏ).
   const load = useCallback(async () => {
@@ -152,7 +155,10 @@ function App() {
     }
   }, [])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => { load() }, [load, username])
+  useEffect(() => {
+    if (hash === '#san-pham') document.getElementById('san-pham')?.scrollIntoView({ behavior: 'smooth' })
+  }, [hash])
 
   const counts = useMemo(() => {
     const m: Record<string, number> = {}
@@ -175,43 +181,9 @@ function App() {
       .sort((a, b) => rank(a.category) - rank(b.category) || a.title.localeCompare(b.title, 'vi'))
   }, [entries, activeCategory, query, groups])
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setSubmitting(true)
-    setSubmitStatus(null)
-    try {
-      await submitEntry(form)
-      setSubmitStatus({ type: 'success', msg: 'Đã gửi, cảm ơn bạn. Sản phẩm sẽ hiện sau khi được duyệt.' })
-      setForm({ title: '', url: '', description: '', category: '', tags: '', submittedBy: '' })
-      await load()
-    } catch (err) {
-      setSubmitStatus({ type: 'error', msg: err instanceof Error ? err.message : 'Gửi không thành công' })
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  const scrollToForm = () => {
-    setShowForm(true)
-    requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
-  }
-
-  const setField = (field: keyof SubmitPayload, value: string) => setForm((f) => ({ ...f, [field]: value }))
 
   return (
-    <div className="site">
-      <header className="nav">
-        <div className="nav__inner">
-          <a className="nav__brand" href="/">
-            <span className="nav__logo" aria-hidden="true">b</span>
-            <span>baga<span className="nav__dot">.vn</span></span>
-          </a>
-          <nav className="nav__links" aria-label="Chính">
-            <a href="#san-pham">Sản phẩm</a>
-            <a href="#de-xuat" onClick={(e) => { e.preventDefault(); scrollToForm() }}>Đề xuất</a>
-          </nav>
-        </div>
-      </header>
+    <Page username={username} onLogout={logout}>
 
       <section className="hero">
         <div className="hero__inner">
@@ -225,9 +197,7 @@ function App() {
           </p>
           <div className="hero__actions">
             <a className="btn btn--primary" href="#san-pham">Xem sản phẩm</a>
-            <a className="btn btn--ghost" href="#de-xuat" onClick={(e) => { e.preventDefault(); scrollToForm() }}>
-              Đề xuất sản phẩm
-            </a>
+            <Link className="btn btn--ghost" to="/nhat-ky">Xem nhật ký phát triển</Link>
           </div>
           <dl className="hero__stats">
             <div><dt>Sản phẩm</dt><dd>{loading ? '–' : entries.length}</dd></div>
@@ -274,86 +244,11 @@ function App() {
         )}
         {!error && !loading && visible.length > 0 && (
           <div className="grid">
-            {visible.map((entry, i) => <ProductCard key={entry.id} entry={entry} index={i} />)}
+            {visible.map((entry, i) => <ProductCard key={entry.id} entry={entry} index={i} canEdit={!!username} />)}
           </div>
         )}
       </main>
-
-      <section id="de-xuat" className="submit" ref={formRef}>
-        <div className="submit__card">
-          <div className="submit__head">
-            <h2 className="submit__title">Đề xuất thêm sản phẩm</h2>
-            <p className="submit__lede">Gửi đường dẫn sản phẩm. Quản trị viên duyệt xong sẽ hiện trong danh mục.</p>
-          </div>
-          {showForm ? (
-            <form className="submit__form" onSubmit={handleSubmit}>
-              <div className="submit__row">
-                <div className="submit__field">
-                  <label htmlFor="title">Tên sản phẩm</label>
-                  <input id="title" type="text" required value={form.title}
-                    onChange={(e) => setField('title', e.target.value)} placeholder="Ví dụ: GIS Cây xanh" />
-                </div>
-                <div className="submit__field">
-                  <label htmlFor="url">Đường dẫn</label>
-                  <input id="url" type="url" required value={form.url}
-                    onChange={(e) => setField('url', e.target.value)} placeholder="https://…baga.vn" />
-                </div>
-              </div>
-              <div className="submit__field">
-                <label htmlFor="description">Mô tả</label>
-                <textarea id="description" required value={form.description}
-                  onChange={(e) => setField('description', e.target.value)} placeholder="Một hai câu về sản phẩm làm gì." />
-              </div>
-              <div className="submit__row">
-                <div className="submit__field">
-                  <label htmlFor="category">Nhóm</label>
-                  <select id="category" required value={form.category}
-                    onChange={(e) => setField('category', e.target.value)}>
-                    <option value="" disabled>Chọn…</option>
-                    {(groups.length ? groups : CATEGORY_ORDER.slice(0, 1)).map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                </div>
-                <div className="submit__field">
-                  <label htmlFor="tags">Người phụ trách</label>
-                  <input id="tags" type="text" value={form.tags}
-                    onChange={(e) => setField('tags', e.target.value)} placeholder="Tên, cách nhau bằng dấu phẩy" />
-                </div>
-              </div>
-              <div className="submit__field">
-                <label htmlFor="submittedBy">Tên người gửi (không bắt buộc)</label>
-                <input id="submittedBy" type="text" value={form.submittedBy}
-                  onChange={(e) => setField('submittedBy', e.target.value)} />
-              </div>
-              <div className="submit__actions">
-                <button className="btn btn--primary" type="submit" disabled={submitting}>
-                  {submitting ? 'Đang gửi…' : 'Gửi đề xuất'}
-                </button>
-                {submitStatus && <span className={`submit__status is-${submitStatus.type}`}>{submitStatus.msg}</span>}
-              </div>
-            </form>
-          ) : (
-            <div className="submit__actions submit__actions--center">
-              <button className="btn btn--primary" type="button" onClick={scrollToForm}>Mở biểu mẫu</button>
-            </div>
-          )}
-        </div>
-      </section>
-
-      <footer className="footer">
-        <div className="footer__inner">
-          <a className="nav__brand" href="/">
-            <span className="nav__logo" aria-hidden="true">b</span>
-            <span>baga<span className="nav__dot">.vn</span></span>
-          </a>
-          <nav className="footer__links" aria-label="Chân trang">
-            <a href="#san-pham">Sản phẩm</a>
-            <a href="#de-xuat" onClick={(e) => { e.preventDefault(); scrollToForm() }}>Đề xuất</a>
-            <a href="/admin">Quản trị</a>
-          </nav>
-          <span className="footer__legal">© {new Date().getFullYear()} baga.vn</span>
-        </div>
-      </footer>
-    </div>
+    </Page>
   )
 }
 

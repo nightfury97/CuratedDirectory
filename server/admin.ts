@@ -2,6 +2,7 @@ import { Router, type Request } from 'express'
 import bcrypt from 'bcryptjs'
 import { PrismaClient } from '@prisma/client'
 import { requireAdmin, signToken } from './auth.js'
+import { cleanLog, findEntry } from './devlog.js'
 
 const prisma = new PrismaClient()
 const router = Router()
@@ -145,11 +146,66 @@ router.post('/entries/:id/approve', requireAdmin, async (req, res) => {
 router.delete('/entries/:id', requireAdmin, async (req, res) => {
   try {
     const { id } = req.params
+    await prisma.devLog.deleteMany({ where: { entryId: id } })
     await prisma.entry.delete({ where: { id } })
     res.json({ ok: true })
   } catch (e) {
     console.error(e)
     res.status(500).json({ error: 'Failed to delete entry.' })
+  }
+})
+
+// ── Nhật ký phát triển ────────────────────────────────────────────────
+router.get('/devlog', requireAdmin, async (_req, res) => {
+  const logs = await prisma.devLog.findMany({ orderBy: { createdAt: 'desc' }, take: 500 })
+  res.json(logs)
+})
+
+router.post('/devlog', requireAdmin, async (req, res) => {
+  try {
+    const entry = await findEntry(String(req.body?.entryId ?? req.body?.product ?? ''))
+    if (!entry) return res.status(400).json({ error: 'Chọn sản phẩm hợp lệ.' })
+    const data = cleanLog(req.body ?? {})
+    if (!data.title || !data.body) return res.status(400).json({ error: 'Cần có tiêu đề và nội dung.' })
+    const createdAt = req.body?.createdAt ? new Date(String(req.body.createdAt)) : undefined
+    const log = await prisma.devLog.create({
+      data: { ...data, entryId: entry.id, source: 'manual', ...(createdAt && !isNaN(+createdAt) ? { createdAt } : {}) },
+    })
+    res.status(201).json(log)
+  } catch (e) {
+    console.error(e)
+    res.status(500).json({ error: 'Không tạo được nhật ký.' })
+  }
+})
+
+router.patch('/devlog/:id', requireAdmin, async (req, res) => {
+  try {
+    const data: Record<string, unknown> = {}
+    const c = cleanLog(req.body ?? {})
+    if (req.body?.title !== undefined) data.title = c.title
+    if (req.body?.body !== undefined) data.body = c.body
+    if (req.body?.kind !== undefined) data.kind = c.kind
+    if (req.body?.version !== undefined) data.version = c.version
+    if (req.body?.author !== undefined) data.author = c.author
+    if (req.body?.entryId !== undefined) {
+      const entry = await findEntry(String(req.body.entryId))
+      if (!entry) return res.status(400).json({ error: 'Sản phẩm không hợp lệ.' })
+      data.entryId = entry.id
+    }
+    res.json(await prisma.devLog.update({ where: { id: req.params.id }, data }))
+  } catch (e) {
+    console.error(e)
+    res.status(500).json({ error: 'Không cập nhật được nhật ký.' })
+  }
+})
+
+router.delete('/devlog/:id', requireAdmin, async (req, res) => {
+  try {
+    await prisma.devLog.delete({ where: { id: req.params.id } })
+    res.json({ ok: true })
+  } catch (e) {
+    console.error(e)
+    res.status(500).json({ error: 'Không xóa được nhật ký.' })
   }
 })
 
