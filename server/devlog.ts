@@ -36,8 +36,9 @@ export function cleanLog(body: Record<string, unknown>) {
   return { title, body: text, kind, version, author }
 }
 
-// ── Công khai: đọc nhật ký ──────────────────────────────────────────────
+// ── Đọc nhật ký: chỉ người đã đăng nhập ──────────────────────────────────────────────
 router.get('/', async (req, res) => {
+  if (!isLoggedIn(req)) return res.status(401).json({ error: 'Cần đăng nhập để xem nhật ký phát triển.' })
   try {
     const { product } = req.query as { product?: string }
     const hidden = hiddenFor(req)

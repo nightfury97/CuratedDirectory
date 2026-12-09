@@ -12,7 +12,7 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { day: '2
 const monthKey = (iso: string) => { const d = new Date(iso); return `Tháng ${d.getMonth() + 1}/${d.getFullYear()}` }
 
 export default function DevlogPage() {
-  const { username, logout } = useAuth()
+  const { username, checked, logout } = useAuth()
   const [params, setParams] = useSearchParams()
   const product = params.get('product') ?? ''
   const [logs, setLogs] = useState<DevLogItem[] | null>(null)
@@ -20,6 +20,7 @@ export default function DevlogPage() {
   const [error, setError] = useState('')
 
   useEffect(() => {
+    if (!username) return
     setLogs(null)
     fetchDevlog(product || undefined)
       .then((d) => { setLogs(d); if (!product) setAll(d) })
@@ -37,6 +38,22 @@ export default function DevlogPage() {
     for (const l of logs ?? []) { const k = monthKey(l.createdAt); g.set(k, [...(g.get(k) ?? []), l]) }
     return [...g]
   }, [logs])
+
+  if (!checked) return <Page username={null} onLogout={logout}><main className="devlog" /></Page>
+
+  if (!username) {
+    return (
+      <Page username={null} onLogout={logout}>
+        <main className="devlog">
+          <h1 className="catalog__title">Nhật ký phát triển</h1>
+          <p className="empty-state" style={{ marginTop: 'var(--space-lg)' }}>
+            Trang này chỉ dành cho người đã đăng nhập.<br />
+            <a className="btn btn--primary" href="/admin" style={{ marginTop: 'var(--space-md)' }}>Đăng nhập</a>
+          </p>
+        </main>
+      </Page>
+    )
+  }
 
   return (
     <Page username={username} onLogout={logout}>

@@ -5,12 +5,16 @@ import { adminMe, getAdminToken, setAdminToken } from '../api'
 /** Trạng thái đăng nhập dùng chung (token lưu ở localStorage, cùng trang /admin). */
 export function useAuth() {
   const [username, setUsername] = useState<string | null>(null)
+  const [checked, setChecked] = useState(() => !getAdminToken())
   useEffect(() => {
     if (!getAdminToken()) return
-    adminMe().then((r) => setUsername(r.username)).catch(() => { setAdminToken(null); setUsername(null) })
+    adminMe()
+      .then((r) => setUsername(r.username))
+      .catch(() => { setAdminToken(null); setUsername(null) })
+      .finally(() => setChecked(true))
   }, [])
   const logout = () => { setAdminToken(null); setUsername(null); window.location.reload() }
-  return { username, logout }
+  return { username, checked, logout }
 }
 
 export function Brand() {
@@ -29,9 +33,9 @@ export function SiteNav({ username, onLogout }: { username: string | null; onLog
         <Brand />
         <nav className="nav__links" aria-label="Chính">
           <Link to="/#san-pham">Sản phẩm</Link>
-          <Link to="/nhat-ky">Nhật ký</Link>
           {username ? (
             <>
+              <Link to="/nhat-ky">Nhật ký</Link>
               <a href="/admin">Chỉnh sửa</a>
               <button className="nav__btn" onClick={onLogout} title={`Đăng xuất ${username}`}>Đăng xuất</button>
             </>
@@ -51,7 +55,7 @@ export function SiteFooter({ username }: { username: string | null }) {
         <Brand />
         <nav className="footer__links" aria-label="Chân trang">
           <Link to="/#san-pham">Sản phẩm</Link>
-          <Link to="/nhat-ky">Nhật ký</Link>
+          {username && <Link to="/nhat-ky">Nhật ký</Link>}
           <a href="/admin">{username ? 'Chỉnh sửa' : 'Đăng nhập'}</a>
         </nav>
         <span className="footer__legal">© {new Date().getFullYear()} baga.vn</span>

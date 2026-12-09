@@ -49,7 +49,7 @@ Gộp nhiều commit liên quan trong một lần làm việc thành **một** m
 
 - Tiếng Việt, giọng của người dùng cuối: nói **người dùng thấy gì thay đổi**, không nói file nào đổi.
 - Tiêu đề ≤ 80 ký tự, dạng việc đã xong ("Thêm…", "Sửa lỗi…", "Chuyển…"). Nội dung 1–4 câu, tối đa 5000 ký tự.
-- **Tuyệt đối không đưa vào**: mật khẩu, token, khóa API, chuỗi kết nối DB, địa chỉ IP nội bộ, đường dẫn máy chủ, tài khoản demo. Nhật ký hiển thị công khai (trừ nhóm sản phẩm bị ẩn).
+- **Tuyệt đối không đưa vào**: mật khẩu, token, khóa API, chuỗi kết nối DB, địa chỉ IP nội bộ, đường dẫn máy chủ, tài khoản demo. Nhật ký chỉ hiện với người đã đăng nhập baga.vn, nhưng vẫn coi như tài liệu chia sẻ rộng: không đưa thông tin bí mật vào.
 - Không bịa. Chỉ ghi những gì đã thực sự làm và đã kiểm tra chạy được.
 
 ## Cấu hình

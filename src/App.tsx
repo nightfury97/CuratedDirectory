@@ -120,7 +120,7 @@ function ProductCard({ entry, index, canEdit }: { entry: Entry; index: number; c
             Mở sản phẩm <span aria-hidden="true">→</span>
           </a>
           <span className="card__links">
-            <Link to={`/nhat-ky?product=${host}`}>Nhật ký</Link>
+            {canEdit && <Link to={`/nhat-ky?product=${host}`}>Nhật ký</Link>}
             {canEdit && <a href={`/admin?edit=${entry.id}`}>Sửa</a>}
           </span>
         </div>
@@ -197,7 +197,7 @@ function App() {
           </p>
           <div className="hero__actions">
             <a className="btn btn--primary" href="#san-pham">Xem sản phẩm</a>
-            <Link className="btn btn--ghost" to="/nhat-ky">Xem nhật ký phát triển</Link>
+            {username && <Link className="btn btn--ghost" to="/nhat-ky">Xem nhật ký phát triển</Link>}
           </div>
           <dl className="hero__stats">
             <div><dt>Sản phẩm</dt><dd>{loading ? '–' : entries.length}</dd></div>
