@@ -39,6 +39,7 @@ export interface DevLogRow {
   version: string
   author: string
   source: string
+  isPrivate: boolean
   createdAt: string
 }
 
@@ -53,4 +54,5 @@ export interface DevLogInput {
   kind: string
   version: string
   author: string
+  isPrivate: boolean
 }

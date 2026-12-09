@@ -1,7 +1,7 @@
 import { Router, type Request } from 'express'
 import { timingSafeEqual } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
-import { hiddenFor } from './visibility.js'
+import { hiddenFor, isLoggedIn } from './visibility.js'
 
 const prisma = new PrismaClient()
 const router = Router()
@@ -52,7 +52,7 @@ router.get('/', async (req, res) => {
     }
     const logs = ids.length
       ? await prisma.devLog.findMany({
-          where: { entryId: { in: ids } },
+          where: { entryId: { in: ids }, ...(isLoggedIn(req) ? {} : { isPrivate: false }) },
           orderBy: { createdAt: 'desc' },
           take: 200,
         })

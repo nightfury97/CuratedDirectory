@@ -3,7 +3,7 @@ import { adminCreateDevlog, adminDeleteDevlog, adminFetchDevlog, adminFetchEntri
 import type { Entry, DevLogRow } from '../types'
 import { KIND_LABEL } from '../DevlogPage'
 
-const blank = { entryId: '', title: '', body: '', kind: 'update', version: '', author: '' }
+const blank = { entryId: '', title: '', body: '', kind: 'update', version: '', author: '', isPrivate: false }
 
 export default function AdminDevlog() {
   const [entries, setEntries] = useState<Entry[]>([])
@@ -23,7 +23,7 @@ export default function AdminDevlog() {
   useEffect(() => { load() }, [load])
 
   const titleOf = (id: string) => entries.find((e) => e.id === id)?.title ?? '(sản phẩm đã xóa)'
-  const set = (k: keyof typeof blank, v: string) => setForm((f) => ({ ...f, [k]: v }))
+  const set = (k: keyof typeof blank, v: string | boolean) => setForm((f) => ({ ...f, [k]: v }))
 
   const submit = async (ev: React.FormEvent) => {
     ev.preventDefault(); setBusy(true); setError('')
@@ -38,7 +38,7 @@ export default function AdminDevlog() {
 
   const edit = (l: DevLogRow) => {
     setEditingId(l.id)
-    setForm({ entryId: l.entryId, title: l.title, body: l.body, kind: l.kind, version: l.version, author: l.author })
+    setForm({ entryId: l.entryId, title: l.title, body: l.body, kind: l.kind, version: l.version, author: l.author, isPrivate: l.isPrivate })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -92,6 +92,10 @@ export default function AdminDevlog() {
               <input id="dl-author" maxLength={80} value={form.author} onChange={(e) => set('author', e.target.value)} />
             </div>
           </div>
+          <label className="admin-check">
+            <input type="checkbox" checked={form.isPrivate} onChange={(e) => set('isPrivate', e.target.checked)} />
+            Riêng tư: chỉ người đã đăng nhập mới thấy (tài khoản demo, ghi chú nội bộ)
+          </label>
           <div className="submit__actions">
             <button className="submit__btn" type="submit" disabled={busy}>{busy ? 'Đang lưu…' : editingId ? 'Lưu thay đổi' : 'Thêm nhật ký'}</button>
             {editingId && <button type="button" className="admin-btn" onClick={() => { setEditingId(null); setForm(blank) }}>Hủy</button>}
@@ -111,7 +115,7 @@ export default function AdminDevlog() {
                   <span className="admin__title">{l.title}</span>
                   <span className="admin__desc">{KIND_LABEL[l.kind] ?? l.kind}{l.version ? ` · ${l.version}` : ''} — {l.body.slice(0, 140)}</span>
                 </td>
-                <td className="admin__submitted">{l.source === 'ai' ? 'Tự động' : 'Thủ công'}</td>
+                <td className="admin__submitted">{l.source === 'ai' ? 'Tự động' : 'Thủ công'}{l.isPrivate ? ' · Riêng tư' : ''}</td>
                 <td><div className="admin__actions">
                   <button className="admin-btn" onClick={() => edit(l)}>Sửa</button>
                   <button className="admin-btn admin-btn--danger" onClick={() => remove(l)}>Xóa</button>

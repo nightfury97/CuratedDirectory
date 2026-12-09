@@ -169,7 +169,7 @@ router.post('/devlog', requireAdmin, async (req, res) => {
     if (!data.title || !data.body) return res.status(400).json({ error: 'Cần có tiêu đề và nội dung.' })
     const createdAt = req.body?.createdAt ? new Date(String(req.body.createdAt)) : undefined
     const log = await prisma.devLog.create({
-      data: { ...data, entryId: entry.id, source: 'manual', ...(createdAt && !isNaN(+createdAt) ? { createdAt } : {}) },
+      data: { ...data, entryId: entry.id, source: 'manual', isPrivate: Boolean(req.body?.isPrivate), ...(createdAt && !isNaN(+createdAt) ? { createdAt } : {}) },
     })
     res.status(201).json(log)
   } catch (e) {
@@ -187,6 +187,7 @@ router.patch('/devlog/:id', requireAdmin, async (req, res) => {
     if (req.body?.kind !== undefined) data.kind = c.kind
     if (req.body?.version !== undefined) data.version = c.version
     if (req.body?.author !== undefined) data.author = c.author
+    if (req.body?.isPrivate !== undefined) data.isPrivate = Boolean(req.body.isPrivate)
     if (req.body?.entryId !== undefined) {
       const entry = await findEntry(String(req.body.entryId))
       if (!entry) return res.status(400).json({ error: 'Sản phẩm không hợp lệ.' })

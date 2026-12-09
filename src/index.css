@@ -661,3 +661,5 @@ a { color: inherit; text-decoration: none; }
 
 /* ── Admin: tab ──────────────────────────────────────────────────── */
 .admin__tabs { max-width: 72rem; margin: 0 auto; padding: var(--space-md) var(--space-lg) 0; display: flex; gap: var(--space-xs); }
+
+.log__kind.is-private { background: color-mix(in oklch, oklch(80% 0.15 85) 28%, transparent); color: oklch(45% 0.12 70); }

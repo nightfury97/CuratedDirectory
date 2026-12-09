@@ -68,6 +68,7 @@ export default function DevlogPage() {
                   <div className="log__meta">
                     <time dateTime={l.createdAt}>{fmt(l.createdAt)}</time>
                     <span className={`log__kind is-${l.kind}`}>{KIND_LABEL[l.kind] ?? l.kind}</span>
+                    {l.isPrivate && <span className="log__kind is-private">Riêng tư</span>}
                   </div>
                   <div className="log__main">
                     <p className="log__product">
